@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generator for the static ewmc.ca site (ncg-ewmc). Run: python3 tools/build.py"""
-import os, html
+import os, html, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "East to West Mining and Construction Solutions Inc."
@@ -100,22 +100,10 @@ def header(c, h1, crumbs, hero_extra=""):
 </div>'''
 
 def footer(c):
-    u = UI[c.lang]
-    n = u["navlabels"]
-    sm = [f'<li><a href="{c.l("")}">{e(n["enterprise"])}</a></li>', f'<li><a href="{c.l("produc/")}">{e(n["produc"])}</a></li>']
-    sm += [f'<li class="sub"><a href="{c.l(s)}">{e(t)}</a></li>' for t, s in u["products"]]
-    sm += [f'<li><a href="{c.l("services/")}">{e(n["services"])}</a></li>']
-    sm += [f'<li class="sub"><a href="{c.l(s)}">{e(t)}</a></li>' for t, s in u["services"]]
-    sm += [f'<li><a href="{c.l(s)}">{e(n[k])}</a></li>' for k, s in (("careers","careers/"),("contact-us","contact-us/"))]
-    return f'''<footer class="footer"><div class="container">
-<div class="cols3">
-<div><a href="{c.l("")}"><img class="logo" src="{c.a(IMG)}logo-ewmc-white.png" alt="{SITE}" width="230" height="50" loading="lazy"></a></div>
-<div><h5>{e(u["sitemap"])}</h5><ul>{"".join(sm)}</ul></div>
-<div><h5>{e(u["contact"])}</h5><p>34 Rue du Camp, Fermont, QC G0G 1J0<br><a href="tel:+15145006017">(514) 500-6017</a></p><p><a href="mailto:info@ewmc.ca">info@ewmc.ca</a></p></div>
-</div>
-<div class="copy"><span>© 2024 <a href="https://gestnord.ca/" rel="noopener">Le Groupe GESTNORD Inc.</a></span><span>{e(u["rights"])}</span></div>
-</div></footer>
-<script src="{c.a("assets/site.js")}"></script>'''
+    # Same single-level Groupe GESTNORD footer as ncg-gnor (shared template).
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import footer_common as fc
+    return fc.footer_html("ewmc", c.lang, c.root, c.L)
 
 def page(lang, sub, title, h1, desc, crumbs, body, hero_extra="", band=""):
     c = Ctx(lang, f"{lang}/{sub}")
