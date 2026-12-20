@@ -12,7 +12,7 @@ UI = {
  "en": dict(
   lang="en-CA", skip_nav="Skip to navigation", skip_main="Skip to main content", menu="Menu",
   group="Le Groupe GESTNORD", home="Home",
-  nav=[("enterprise",""),("produc","produc/"),("services","services/"),("news","news/"),("careers","careers/"),("contact-us","contact-us/")],
+  nav=[("enterprise",""),("produc","produc/"),("services","services/"),("careers","careers/"),("contact-us","contact-us/")],
   navlabels={"enterprise":"Enterprise","produc":"Products","services":"Services","news":"News","careers":"Careers","contact-us":"Contact Us"},
   products=[("Oem parts","produc/part-supplies-lubes/"),("Supplies","produc/supplies/"),("Ford Parts","produc/ford-parts/"),("Alfagomma Hydraulic","produc/alfagomma-hydraulic/")],
   services=[("Labor service","services/labor-service/"),("Saaq service","services/saaq-service/"),("Sauvageau Service","services/sauvageau-service/")],
@@ -22,7 +22,7 @@ UI = {
  "fr": dict(
   lang="fr-CA", skip_nav="Aller à la navigation", skip_main="Aller au contenu principal", menu="Menu",
   group="Le Groupe GESTNORD", home="Accueil",
-  nav=[("enterprise",""),("produc","produc/"),("services","services/"),("news","news/"),("careers","careers/"),("contact-us","contact-us/")],
+  nav=[("enterprise",""),("produc","produc/"),("services","services/"),("careers","careers/"),("contact-us","contact-us/")],
   navlabels={"enterprise":"Entreprise","produc":"Produits","services":"Services","news":"Nouvelles","careers":"Carrières","contact-us":"Contactez-nous"},
   products=[("Pièces d’origine","produc/part-supplies-lubes/"),("Fournitures","produc/supplies/"),("Pièces Ford","produc/ford-parts/"),("Hydraulique Alfagomma","produc/alfagomma-hydraulic/")],
   services=[("Service de main-d’œuvre","services/labor-service/"),("Service SAAQ","services/saaq-service/"),("Service Sauvageau","services/sauvageau-service/")],
@@ -31,7 +31,7 @@ UI = {
  ),
 }
 
-DIVISIONS = [("East to West Mining and Construction Solutions inc.","https://ewmc.ca/"),
+DIVISIONS = [("East to West Mining and Construction Solutions Inc.","https://ewmc.ca/"),
              ("Lesage Transport Ltée","https://lesagetransport.ca/"),
              ("Immofer Investissements Inc.","https://immofer.ca/")]
 
@@ -54,6 +54,8 @@ class Ctx:
     def l(self, sub): return self.L + sub
     def a(self, asset): return self.root + asset
     def alt(self): return self.root + self.other + "/" + self.sub
+
+exec(open("/workspace/hdr-fix/gg_helper.py").read())
 
 def section_of(sub):
     if sub.startswith("produc"): return "produc"
@@ -87,16 +89,12 @@ def header(c, h1, crumbs, hero_extra=""):
         crumb_html = '<p class="crumbs">' + " / ".join(parts) + "</p>"
     return f'''<a class="skip" href="#site-nav">{u["skip_nav"]}</a>
 <a class="skip" href="#main-content">{u["skip_main"]}</a>
-<div class="topbar"><div class="container">
-<a class="glogo" href="https://gestnord.ca/" rel="noopener"><img src="{c.a(IMG)}gestnord-logo-wide.png" alt="Groupe GESTNORD" width="92" height="29"></a>
-<div class="group"><button type="button" aria-expanded="false" aria-haspopup="true">{e(u["group"])}</button><ul>{divs}</ul></div>
-</div></div>
+{GG_TOPBAR(DIVISIONS, c.l(c.sub), c.alt(), c.lang, c.other)}
 <div class="site-top">
 <header class="header"><div class="container">
 <a class="brand" href="{c.l("")}"><img src="{c.a(IMG)}logo-ewmc-white.png" alt="{SITE}" width="250" height="54"></a>
 <button class="menu-toggle" aria-controls="site-nav" aria-expanded="false">{u["menu"]}</button>
 <nav class="nav" id="site-nav" aria-label="Menu"><ul>{"".join(nav)}</ul></nav>
-{lang}
 </div></header>
 <section class="hero"><div class="container"><h1>{e(h1)}</h1>{crumb_html}{hero_extra}</div></section>
 </div>'''
@@ -108,7 +106,7 @@ def footer(c):
     sm += [f'<li class="sub"><a href="{c.l(s)}">{e(t)}</a></li>' for t, s in u["products"]]
     sm += [f'<li><a href="{c.l("services/")}">{e(n["services"])}</a></li>']
     sm += [f'<li class="sub"><a href="{c.l(s)}">{e(t)}</a></li>' for t, s in u["services"]]
-    sm += [f'<li><a href="{c.l(s)}">{e(n[k])}</a></li>' for k, s in (("news","news/"),("careers","careers/"),("contact-us","contact-us/"))]
+    sm += [f'<li><a href="{c.l(s)}">{e(n[k])}</a></li>' for k, s in (("careers","careers/"),("contact-us","contact-us/"))]
     return f'''<footer class="footer"><div class="container">
 <div class="cols3">
 <div><a href="{c.l("")}"><img class="logo" src="{c.a(IMG)}logo-ewmc-white.png" alt="{SITE}" width="230" height="50" loading="lazy"></a></div>
@@ -373,8 +371,7 @@ def build_enterprise(lang, sub):
 <div class="hiring"><div class="media">{img(c,"about-equipment.jpg",t["hiring"])}</div>
 <div><p class="label">{e(t["hiring"])}</p><p>{e(t["hiring_p"])}</p>{btn(c.l("careers/"), t["view_careers"], True)}{btn(CAREERS_URL, t["apply"], ext=True)}</div></div>
 </div></section>
-<hr class="rule">
-<section class="section"><div class="container"><h2 class="big">{e(t["news_h"])}</h2><div class="news-grid" style="margin-top:30px">{news_card(c, lang)}</div></div></section>'''
+'''
     crumbs = [("Enterprise" if lang == "en" else "Entreprise", "enterprise/")]
     return page(lang, sub, t["title"], t["h1"], t["desc"], crumbs, body, band=band)
 
@@ -566,15 +563,16 @@ def build_all():
         write(f"{lang}/services/labor-service/index.html", build_labor(lang))
         write(f"{lang}/services/saaq-service/index.html", build_saaq(lang))
         write(f"{lang}/services/sauvageau-service/index.html", build_sauvageau(lang))
-        write(f"{lang}/news/index.html", build_news(lang))
-        write(f"{lang}/nous-embauchons/index.html", build_post(lang))
+        # News removed: old news/post URLs redirect to the language home
+        redirect(f"{lang}/news/", "../", "East to West Mining and Construction Solutions")
+        redirect(f"{lang}/nous-embauchons/", "../", "East to West Mining and Construction Solutions")
         write(f"{lang}/careers/index.html", build_careers(lang))
         write(f"{lang}/contact-us/index.html", build_contact(lang))
         # splash "Maintenance" page that WordPress served at /fr/ and /en/ -> home
         redirect(f"{lang}/maintenance/", "../", "East to West Mining and Construction Solutions")
     write("index.html", ROOT_INDEX)
     for sub in CONTENT_SUBS[1:] + ["maintenance/"]:
-        tgt = "fr/" + ("" if sub in ("enterprise/", "maintenance/") else sub)
+        tgt = "fr/" + ("" if sub in ("enterprise/", "maintenance/", "news/", "nous-embauchons/") else sub)
         redirect(sub, up(sub) + tgt, "East to West Mining and Construction Solutions")
     legacy = {
         "services/mechanical-maintenance/": "fr/services/labor-service/",
@@ -582,9 +580,9 @@ def build_all():
         "services/part-supplies-lubes/": "fr/produc/part-supplies-lubes/",
         "services/service-truck-roadside/": "fr/services/",
         "service-truck-roadside/": "fr/services/",
-        "category/embauche/": "fr/news/",
-        "fr/category/embauche/": "fr/news/",
-        "en/category/embauche/": "en/news/",
+        "category/embauche/": "fr/",
+        "fr/category/embauche/": "fr/",
+        "en/category/embauche/": "en/",
     }
     for src, tgt in legacy.items():
         redirect(src, up(src) + tgt, "East to West Mining and Construction Solutions")
